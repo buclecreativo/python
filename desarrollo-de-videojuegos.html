@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bucle creativo | Librerías para crear videojuegos con Python</title>
+  <style>
+    :root {
+      --bg: #f7f9fc;
+      --surface: #ffffff;
+      --surface-2: #eef3fb;
+      --text: #1b2430;
+      --muted: #5b6b7c;
+      --primary: #1f6feb;
+      --primary-dark: #124ea8;
+      --accent: #00b894;
+      --accent-2: #ffb020;
+      --danger: #e74c3c;
+      --border: #dce6f2;
+      --shadow: 0 10px 30px rgba(31, 111, 235, 0.10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #e6f0ff 0%, transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, #e8fff8 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Encabezado */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,0.86);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .tema-pill {
+      background: var(--surface-2);
+      color: var(--primary-dark);
+      border: 1px solid #cfe0f8;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Contenedor */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 22px 70px;
+    }
+
+    section {
+      margin: 26px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(31,111,235,0.95), rgba(0,184,148,0.92));
+      color: #fff;
+      border: none;
+      padding: 42px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -120px auto;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .hero h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 780px;
+      font-size: 1.05rem;
+      opacity: 0.96;
+    }
+
+    .hero-tags {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-tags span {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+      color: var(--primary-dark);
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    p { margin: 8px 0; }
+
+    .lead {
+      font-size: 1.03rem;
+      color: #2d3a4a;
+    }
+
+    .muted { color: var(--muted); }
+
+    /* Objetivo y competencia */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    .callout {
+      background: var(--surface-2);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .callout.accent {
+      border-left-color: var(--accent);
+      background: #effcf8;
+    }
+
+    .callout strong { color: var(--primary-dark); }
+
+    /* Activación */
+    .story-box {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .story-box img,
+    .content-img {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      background: #0e1420;
+    }
+
+    .caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Tarjetas de librerías */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      background: #fff;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(31,111,235,0.12);
+    }
+
+    .card h5 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      color: var(--primary-dark);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #e8f0ff;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .tag.green { background: #e4fbf3; color: #087f5b; }
+    .tag.orange { background: #fff4dd; color: #9a5b00; }
+
+    code, pre {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e6edf7;
+      padding: 14px 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      border: 1px solid #1e2a44;
+    }
+
+    .inline-code {
+      background: #eef3fb;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.9em;
+      color: #0f3d91;
+    }
+
+    /* Tabla comparativa */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--primary-dark);
+    }
+
+    tr:hover td { background: #fafcff; }
+
+    /* Reto */
+    .challenge {
+      background: linear-gradient(135deg, #fff8e8, #fffdf7);
+      border: 1px dashed #e0b45a;
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    .challenge h4 { margin-top: 0; color: #8a5a00; }
+
+    ul.clean {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    ul.clean li { margin: 6px 0; }
+
+    /* Juego */
+    #game {
+      background: linear-gradient(180deg, #f3f7ff, #ffffff);
+      border: 1px solid var(--border);
+    }
+
+    .quiz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .score {
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .question {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 16px 0 10px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      font-size: 0.97rem;
+    }
+
+    .option:hover {
+      border-color: var(--primary);
+      background: #f6faff;
+    }
+
+    .option.correct {
+      border-color: var(--accent);
+      background: #e8fff8;
+    }
+
+    .option.incorrect {
+      border-color: var(--danger);
+      background: #fff0ee;
+    }
+
+    .option.disabled {
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 700;
+      min-height: 24px;
+    }
+
+    .feedback.ok { color: #087f5b; }
+    .feedback.bad { color: #c0392b; }
+
+    .quiz-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(31,111,235,0.25);
+    }
+
+    button.btn:hover {
+      transform: translateY(-1px);
+      background: var(--primary-dark);
+    }
+
+    button.btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    button.btn.secondary {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid #cfe0f8;
+      box-shadow: none;
+    }
+
+    button.btn.secondary:hover { background: #f3f8ff; }
+
+    .progress {
+      height: 8px;
+      background: #e6eefb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 4px;
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 26px 18px 40px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer strong { color: var(--text); }
+
+    /* Responsivo */
+    @media (max-width: 860px) {
+      .grid-2, .story-box { grid-template-columns: 1fr; }
+      .hero { padding: 32px 20px; }
+      section { padding: 20px; }
+    }
+
+    @media (max-width: 520px) {
+      .header-inner { padding: 12px 16px; }
+      main { padding: 18px 14px 50px; }
+      .brand h1 { font-size: 1.15rem; }
+      .option { font-size: 0.92rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO FIJO -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">BC</div>
+        <div>
+          <h1>Bucle creativo</h1>
+          <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+        </div>
+      </div>
+      <div class="tema-pill">Tema: Librerías para crear videojuegos con Python</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 1. TÍTULO PRINCIPAL -->
+    <section class="hero">
+      <h2>De la imaginación al código: construye mundos jugables con Python</h2>
+      <p>
+        Si alguna vez soñaste con crear tu propio videojuego, estás a punto de descubrir que
+        Python es una puerta abierta. Con librerías pensadas para dibujar, mover, sonar y
+        colisionar, tu creatividad deja de ser una idea y se convierte en un mundo con reglas,
+        personajes y desafíos. Hoy no aprenderás solo herramientas: aprenderás a pensar como
+        creador de experiencias interactivas.
+      </p>
+      <div class="hero-tags">
+        <span>Aprendizaje activo</span>
+        <span>Aprendizaje basado en problemas</span>
+        <span>Enfoque por competencias</span>
+        <span>DUA</span>
+      </div>
+    </section>
+
+    <!-- 2. OBJETIVO DE APRENDIZAJE -->
+    <section>
+      <h3>Objetivo de aprendizaje</h3>
+      <p class="lead">
+        Diseñar y desarrollar un prototipo de videojuego interactivo en Python utilizando
+        librerías especializadas como Pygame, Arcade, Panda3D, Ursina Engine y Pyglet,
+        integrando la lógica de programación, el manejo de gráficos, sonidos y eventos,
+        así como la resolución creativa de problemas y la toma de decisiones técnicas,
+        para comprender el proceso de creación de experiencias interactivas y aplicar
+        estos conocimientos en proyectos escolares, personales o comunitarios que
+        respondan a necesidades reales o simuladas.
+      </p>
+    </section>
+
+    <!-- 3. COMPETENCIA -->
+    <section>
+      <h3>Competencia</h3>
+      <div class="grid-2">
+        <div class="callout">
+          <strong>Competencia técnica:</strong> Selecciona y utiliza la librería de Python
+          adecuada para el tipo de videojuego (2D o 3D), implementando elementos como
+          personajes, escenarios, animaciones, sonidos, colisiones y eventos.
+        </div>
+        <div class="callout accent">
+          <strong>Competencia actitudinal:</strong> Demuestra curiosidad, perseverancia,
+          pensamiento crítico y colaboración al experimentar con código, analizar resultados
+          y proponer soluciones creativas ante los retos del desarrollo de videojuegos.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ACTIVACIÓN -->
+    <section>
+      <h3>Activación de la clase: una historia para despertar la curiosidad</h3>
+      <div class="story-box">
+        <div>
+          <p class="lead">
+            Ana tiene 16 años y vive en una ciudad pequeña del Ecuador. Cada tarde, después
+            de clases, ayuda en el negocio familiar. Un día, su hermano menor le dice:
+            <em>“Quiero jugar un juego donde yo sea el héroe de mi barrio”</em>. Ana no sabe
+            programar, pero recuerda que en el colegio le hablaron de Python. Busca en
+            internet y descubre algo sorprendente: no necesita construir un motor de juego
+            desde cero. Existen librerías que ya tienen las piezas básicas: ventanas,
+            personajes, colisiones, sonidos.
+          </p>
+          <p>
+            Esa noche, Ana escribe su primera línea:
+            <span class="inline-code">pip install pygame</span>. No imagina todavía que
+            esa pequeña instrucción es el inicio de un viaje donde la lógica, la creatividad
+            y la resiliencia se encuentran.
+          </p>
+          <p class="muted">
+            <strong>Pregunta para conversar:</strong> ¿Qué juego te gustaría crear y qué
+            necesitarías para que sea divertido, justo y significativo?
+          </p>
+        </div>
+        <div>
+          <!-- Imagen relacionada al tema: escena de videojuego 2D tipo plataformas -->
+          <img
+            src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80"
+            alt="Persona frente a una pantalla con un videojuego retro, simbolizando la creación de videojuegos"
+          />
+          <div class="caption">
+            Crear videojuegos es combinar imaginación, lógica y herramientas.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONTENIDO -->
+    <section>
+      <h3>Contenido: Python, el lienzo donde se dibuja el juego</h3>
+      <p class="lead">
+        Programar un videojuego es como dirigir una obra de teatro: hay escenario, actores,
+        reglas, sonido y público. Python es el director que coordina todo. Lo que cambia
+        entre un proyecto y otro es el <strong>motor</strong> o <strong>librería</strong>
+        que usamos para que ese teatro funcione.
+      </p>
+      <p>
+        Una librería es un conjunto de herramientas ya construidas que nos ahorra tiempo.
+        En lugar de crear desde cero cómo dibujar una ventana o detectar si un personaje
+        choca con una pared, la librería ya lo tiene resuelto. Nosotros nos concentramos
+        en lo más importante: <strong>la idea del juego y la experiencia del jugador</strong>.
+      </p>
+
+      <div class="story-box" style="margin-top:16px;">
+        <div>
+          <!-- Imagen relacionada: código y creatividad -->
+          <img
+            class="content-img"
+            src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=900&q=80"
+            alt="Pantalla con código de programación colorido, representando el desarrollo de software"
+          />
+          <div class="caption">
+            El código es el lenguaje con el que damos vida a las ideas.
+          </div>
+        </div>
+        <div>
+          <h4>¿Por qué importa elegir bien la librería?</h4>
+          <p>
+            Porque cada una tiene un propósito, una dificultad y un tipo de juego ideal.
+            Elegir bien es como escoger la herramienta correcta para construir una casa:
+            no usarías un martillo para cortar madera. En videojuegos, la elección influye
+            en la velocidad de desarrollo, en la calidad gráfica y en tu propia motivación.
+          </p>
+          <p>
+            Además, aprender a comparar herramientas desarrolla una competencia clave:
+            <strong>tomar decisiones técnicas con criterio</strong>, algo que sirve en la
+            programación, en la vida académica y en cualquier proyecto futuro.
+          </p>
+        </div>
+      </div>
+
+      <h4>Las cinco librerías protagonistas</h4>
+      <p>
+        A continuación, exploraremos cada una con su esencia, su tipo de juego y su
+        instalación. Observa con atención: cada librería es una puerta distinta hacia
+        la creación de videojuegos.
+      </p>
+
+      <div class="cards">
+        <div class="card">
+          <span class="tag">2D · Fácil</span>
+          <h5>1. Pygame</h5>
+          <p>
+            Es una de las librerías más populares para desarrollar videojuegos en Python.
+            Permite crear juegos en dos dimensiones (2D), controlar personajes, detectar
+            colisiones, reproducir sonidos y manejar eventos del teclado y el mouse.
+          </p>
+          <p class="muted">
+            Ideal para: carreras, plataformas, aventuras y disparos.
+          </p>
+          <pre>pip install pygame</pre>
+        </div>
+
+        <div class="card">
+          <span class="tag green">2D · Fácil</span>
+          <h5>2. Arcade</h5>
+          <p>
+            Librería diseñada para desarrollar videojuegos en 2D. Ofrece herramientas para
+            crear animaciones, personajes, escenarios y efectos visuales. También permite
+            detectar colisiones y controlar movimientos de objetos.
+          </p>
+          <p class="muted">
+            Ideal para: juegos modernos de manera sencilla.
+          </p>
+          <pre>pip install arcade</pre>
+        </div>
+
+        <div class="card">
+          <span class="tag orange">3D · Intermedia</span>
+          <h5>3. Panda3D</h5>
+          <p>
+            Motor de videojuegos que permite desarrollar proyectos en tres dimensiones (3D).
+            Cuenta con herramientas para modelos tridimensionales, iluminación, cámaras,
+            texturas y sonidos.
+          </p>
+          <p class="muted">
+            Ideal para: simuladores, aventuras y experiencias interactivas en 3D.
+          </p>
+          <pre>pip install panda3d</pre>
+        </div>
+
+        <div class="card">
+          <span class="tag green">2D y 3D · Fácil</span>
+          <h5>4. Ursina Engine</h5>
+          <p>
+            Motor basado en Python que facilita la creación de juegos en 2D y 3D. Su
+            programación es relativamente sencilla y permite agregar personajes, objetos,
+            escenarios, cámaras y efectos.
+          </p>
+          <p class="muted">
+            Ideal para: principiantes que desean experimentar con mundos tridimensionales.
+          </p>
+          <pre>pip install ursina</pre>
+        </div>
+
+        <div class="card">
+          <span class="tag orange">2D y gráficos 3D · Intermedia</span>
+          <h5>5. Pyglet</h5>
+          <p>
+            Biblioteca multimedia para Python que permite desarrollar videojuegos y
+            aplicaciones gráficas. Ofrece soporte para ventanas, imágenes, animaciones,
+            audio y gráficos mediante OpenGL.
+          </p>
+          <p class="muted">
+            Ideal para: quienes desean mayor control sobre los elementos gráficos.
+          </p>
+          <pre>pip install pyglet</pre>
+        </div>
+      </div>
+
+      <h4>Comparación de las librerías</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Librería</th>
+              <th>Tipo de juegos</th>
+              <th>Dificultad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Pygame</td><td>2D</td><td>Fácil</td></tr>
+            <tr><td>Arcade</td><td>2D</td><td>Fácil</td></tr>
+            <tr><td>Panda3D</td><td>3D</td><td>Intermedia</td></tr>
+            <tr><td>Ursina</td><td>2D y 3D</td><td>Fácil</td></tr>
+            <tr><td>Pyglet</td><td>2D y gráficos 3D</td><td>Intermedia</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="margin-top:16px;">
+        <strong>Conclusión del contenido:</strong> Las librerías de Python son herramientas
+        importantes para el desarrollo de videojuegos, ya que permiten simplificar la
+        programación y facilitan la creación de experiencias interactivas. Cada una tiene
+        características diferentes según el tipo de proyecto que se quiera realizar. Para
+        comenzar, Pygame es una excelente opción si deseas crear juegos de carreras,
+        plataformas, aventuras o disparos en 2D. Por otro lado, Ursina y Panda3D son
+        alternativas interesantes para desarrollar videojuegos tridimensionales.
+      </div>
+    </section>
+
+    <!-- 6. DESARROLLO DE LA ACTIVIDAD -->
+    <section>
+      <h3>Desarrollo de la actividad: pensar, experimentar y reflexionar</h3>
+      <p class="lead">
+        Ahora vamos a profundizar en los conceptos fundamentales. No se trata de memorizar
+        nombres, sino de comprender <strong>qué hace cada librería</strong>,
+        <strong>cómo se usa</strong> y <strong>para qué sirve</strong> en un proyecto real.
+      </p>
+
+      <h4>1. Pygame: el clásico que enseña los fundamentos</h4>
+      <p>
+        Pygame es una librería muy querida porque permite entender cómo funciona un
+        videojuego por dentro: un bucle principal que se repite muchas veces por segundo,
+        eventos (teclas, mouse), actualización de posiciones y dibujo en pantalla.
+      </p>
+      <p>
+        Imagina que Pygame es como un cuaderno de dibujo con un reloj. Cada vez que el
+        reloj avanza, borras y vuelves a dibujar. Si dibujas rápido, parece movimiento.
+        Eso es la animación.
+      </p>
+      <pre>import pygame
+pygame.init()
+
+pantalla = pygame.display.set_mode((640, 480))
+pygame.display.set_caption("Mi primer juego")
+
+reloj = pygame.time.Clock()
+jugando = True
+
+while jugando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            jugando = False
+
+    pantalla.fill((20, 30, 60))
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</pre>
+      <p class="muted">
+        Reflexión: ¿Qué ocurre si cambias el color de fondo o el valor de
+        <span class="inline-code">tick(60)</span>? Experimenta y observa.
+      </p>
+
+      <h4>2. Arcade: modernidad y claridad</h4>
+      <p>
+        Arcade nace como una alternativa más moderna y legible que Pygame. Su código suele
+        ser más limpio y organizado, lo que ayuda a comprender mejor la estructura de un
+        juego. Es ideal para proyectos escolares donde se busca claridad y buenas prácticas.
+      </p>
+      <pre>import arcade
+
+class MiJuego(arcade.Window):
+    def __init__(self):
+        super().__init__(800, 600, "Mi juego con Arcade")
+        arcade.set_background_color(arcade.color.DARK_SLATE_BLUE)
+
+    def on_draw(self):
+        self.clear()
+        arcade.draw_circle_filled(400, 300, 40, arcade.color.GOLD)
+
+MiJuego()
+arcade.run()</pre>
+      <p class="muted">
+        Reflexión: ¿Cómo cambiarías el tamaño del círculo o su posición? ¿Qué sucede si
+        usas <span class="inline-code">arcade.draw_rectangle_filled</span>?
+      </p>
+
+      <h4>3. Panda3D: cuando el juego necesita profundidad</h4>
+      <p>
+        Panda3D es un motor 3D completo. Permite trabajar con modelos tridimensionales,
+        iluminación, cámaras, texturas y sonidos. Su curva de aprendizaje es intermedia,
+        pero abre la puerta a simuladores y aventuras en 3D.
+      </p>
+      <p>
+        Piensa en Panda3D como un estudio de cine: tienes cámaras, luces, escenarios y
+        actores. Tu tarea es dirigir la escena.
+      </p>
+      <pre>from panda3d.core import loadPrcFileData
+loadPrcFileData("", "window-title Mi juego 3D")
+
+from direct.showbase.ShowBase import ShowBase
+
+class MiJuego3D(ShowBase):
+    def __init__(self):
+        super().__init__()
+        self.cam.setPos(0, -10, 3)
+
+app = MiJuego3D()
+app.run()</pre>
+      <p class="muted">
+        Reflexión: ¿Qué diferencia hay entre un juego 2D y uno 3D en cuanto a la
+        experiencia del jugador? ¿Qué ventajas y desafíos presenta?
+      </p>
+
+      <h4>4. Ursina Engine: la puerta amigable al 3D</h4>
+      <p>
+        Ursina es una excelente opción para principiantes que quieren experimentar con
+        mundos tridimensionales sin sentirse abrumados. Su sintaxis es sencilla y permite
+        crear objetos, personajes y cámaras con pocas líneas de código.
+      </p>
+      <pre>from ursina import *
+
+app = Ursina()
+
+cubo = Entity(model='cube', color=color.orange, scale=(1, 1, 1))
+suelo = Entity(model='plane', scale=(10, 1, 10), color=color.green)
+
+def update():
+    cubo.rotation_y += 40 * time.dt
+
+app.run()</pre>
+      <p class="muted">
+        Reflexión: ¿Qué ocurre si cambias el color o la escala del cubo? ¿Cómo podrías
+        agregar movimiento con las teclas?
+      </p>
+
+      <h4>5. Pyglet: control y potencia gráfica</h4>
+      <p>
+        Pyglet es una biblioteca multimedia que ofrece soporte para ventanas, imágenes,
+        animaciones, audio y gráficos mediante OpenGL. Es una opción interesante para
+        quienes desean tener mayor control sobre los elementos gráficos de sus videojuegos.
+      </p>
+      <pre>import pyglet
+
+ventana = pyglet.window.Window(640, 480, "Mi juego con Pyglet")
+
+@ventana.event
+def on_draw():
+    ventana.clear()
+    pyglet.graphics.draw(
+        4, pyglet.gl.GL_QUADS,
+        ('v2f', (100, 100, 300, 100, 300, 300, 100, 300)),
+        ('c3f', (1, 0.5, 0, 1, 0.5, 0, 1, 0.5, 0, 1, 0.5, 0))
+    )
+
+pyglet.app.run()</pre>
+      <p class="muted">
+        Reflexión: ¿Qué ventajas ofrece trabajar con OpenGL? ¿En qué proyectos sería
+        útil tener mayor control gráfico?
+      </p>
+
+      <div class="callout accent">
+        <strong>Reflexión metacognitiva:</strong> Después de leer y experimentar, pregúntate:
+        ¿Qué librería se adapta mejor a mi idea de juego? ¿Por qué? ¿Qué dificultades
+        encontré y cómo las resolví? ¿Qué aprendí sobre mí mismo al programar?
+      </div>
+    </section>
+
+    <!-- 7. DESARROLLO PRÁCTICO + TAREA -->
+    <section>
+      <h3>Desarrollo práctico: tu primer prototipo jugable</h3>
+      <p class="lead">
+        Vamos a construir un ejemplo práctico y contextualizado: un pequeño juego en 2D
+        donde un personaje (un cuadrado) se mueve con las flechas y debe evitar chocar
+        con un obstáculo. Es sencillo, pero contiene la esencia de cualquier videojuego:
+        <strong>entrada, lógica, movimiento, colisión y retroalimentación</strong>.
+      </p>
+
+      <h4>Prototipo con Pygame: “Esquiva el obstáculo”</h4>
+      <pre>import pygame
+import random
+
+pygame.init()
+
+ANCHO, ALTO = 800, 500
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption
